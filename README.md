@@ -21,16 +21,25 @@ mkdir azure-outpost-release
 cd azure-outpost-release
 git clone --depth 1 --branch v0.1.1 https://github.com/Relyance/terraform-azurerm-outpost-aks.git installation
 cd installation
-terraform init -lockfile=readonly
 ```
 
-For protected remote state, use the included optional `bootstrap/` root, copy
-`backend.tf.example` to `backend.tf`, fill the backend values from its actual
-outputs, and reinitialize with that backend configuration before provisioning.
-Copy the appropriate `examples/azure-*.tfvars.example` to your installation's
-variable file and supply the actual trusted values. Run `terraform validate`,
-review `terraform plan -out=installation.tfplan`, then apply only that reviewed
-plan through the customer's normal process.
+For protected remote state, use an approved Azure Blob backend or provision one
+with the optional `bootstrap/` root. Copy `backend.tf.example` to `backend.tf`
+and `examples/backend.hcl.example` to `backend.hcl`. Fill in the actual backend
+settings, then initialize with the existing provider lock:
+
+```sh
+terraform init -lockfile=readonly -backend-config=backend.hcl
+```
+
+Copy the appropriate `examples/azure-*.tfvars.example` to `installation.tfvars`
+and supply the actual installation settings. Validate the configuration, then
+review the saved plan before applying it through your normal process.
+
+```sh
+terraform validate
+terraform plan -var-file=installation.tfvars -out=installation.tfplan
+```
 
 Relyance supplies the actual hosted-reader Google numeric subject. Do not derive
 it from an email or substitute a CI identity. Supply bounded management and
